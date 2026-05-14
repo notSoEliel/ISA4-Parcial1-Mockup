@@ -274,11 +274,13 @@ function App() {
   return (
     <div className="min-h-screen bg-base-950 text-slate-900">
       <Sidebar activeView={activeView} onNavigate={setActiveView} />
-      <div className="min-h-screen pl-72">
+      <MobileNav activeView={activeView} onNavigate={setActiveView} />
+      <div className="min-h-screen lg:pl-72">
         <Header activeView={activeView} />
-        <main className="px-8 pb-10 pt-7">
+        <main className="px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-7">
           <ViewRenderer activeView={activeView} />
         </main>
+        <AppFooter />
       </div>
     </div>
   );
@@ -287,15 +289,15 @@ function App() {
 function LoginScreen({ onEnter }) {
   return (
     <main className="min-h-screen bg-base-950 text-slate-900">
-      <div className="grid min-h-screen grid-cols-[1.05fr_0.95fr] bg-base-950">
-        <section className="flex flex-col justify-between border-r border-base-700 bg-white px-12 py-10">
+      <div className="grid min-h-screen grid-cols-1 bg-base-950 lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="flex flex-col justify-between gap-10 border-b border-base-700 bg-white px-5 py-8 sm:px-8 lg:border-b-0 lg:border-r lg:px-12 lg:py-10">
           <BrandBlock />
           <div className="max-w-2xl">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-sm font-medium text-cyan-700">
               <ShieldCheck size={16} />
               Prototipo académico frontend
             </div>
-            <h1 className="max-w-xl text-5xl font-semibold leading-tight tracking-normal text-slate-950">
+            <h1 className="max-w-xl text-4xl font-semibold leading-tight tracking-normal text-slate-950 sm:text-5xl">
               LexRegistro 254
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-slate-700">
@@ -304,15 +306,15 @@ function LoginScreen({ onEnter }) {
               trazabilidad regulatoria bajo la Ley 254 de 2021 de Panamá.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-4 text-sm">
+          <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
             <TrustMetric label="Expedientes mock" value="128" />
             <TrustMetric label="Eventos auditados" value="2,431" />
             <TrustMetric label="Riesgo crítico" value="4%" />
           </div>
         </section>
 
-        <section className="flex items-center justify-center bg-[linear-gradient(180deg,#FFFFFF,#F8FAFC)] px-10">
-          <div className="w-full max-w-md rounded-lg border border-base-700 bg-white p-8 shadow-glow">
+        <section className="flex items-center justify-center bg-[linear-gradient(180deg,#FFFFFF,#F8FAFC)] px-5 py-8 sm:px-8 lg:px-10">
+          <div className="w-full max-w-md rounded-lg border border-base-700 bg-white p-5 shadow-glow sm:p-8">
             <div className="mb-7">
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-cyan-200 bg-cyan-50 text-cyan-700">
                 <LockKeyhole size={24} />
@@ -389,7 +391,7 @@ function TrustMetric({ label, value }) {
 
 function Sidebar({ activeView, onNavigate }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-10 flex w-72 flex-col border-r border-base-700 bg-white">
+    <aside className="fixed inset-y-0 left-0 z-10 hidden w-72 flex-col border-r border-base-700 bg-white lg:flex">
       <div className="border-b border-base-700 px-6 py-5">
         <BrandBlock />
       </div>
@@ -427,21 +429,49 @@ function Sidebar({ activeView, onNavigate }) {
   );
 }
 
+function MobileNav({ activeView, onNavigate }) {
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-base-700 bg-white/95 px-2 py-2 shadow-soft backdrop-blur lg:hidden">
+      <div className="flex gap-1 overflow-x-auto pb-1">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeView === item.id;
+          return (
+            <button
+              className={`flex min-h-14 min-w-20 flex-col items-center justify-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25 ${
+                active
+                  ? "bg-cyan-50 text-cyan-800"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+              }`}
+              key={item.id}
+              onClick={() => onNavigate(item.id)}
+              type="button"
+            >
+              <Icon size={18} />
+              <span className="max-w-full truncate">{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
 function Header({ activeView }) {
   const title = navItems.find((item) => item.id === activeView)?.label ?? "Panel";
   return (
-    <header className="sticky top-0 z-20 border-b border-base-700 bg-white/92 px-8 py-4 backdrop-blur">
-      <div className="flex items-center justify-between gap-5">
-        <div>
+    <header className="sticky top-0 z-20 border-b border-base-700 bg-white/92 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-600">
-            <span>Valdés, Rivera & Asociados</span>
+            <span className="truncate">Valdés, Rivera & Asociados</span>
             <ChevronRight size={14} />
-            <span>{title}</span>
+            <span className="truncate">{title}</span>
           </div>
-          <h1 className="mt-1 text-2xl font-semibold text-slate-950">{title}</h1>
+          <h1 className="mt-1 truncate text-xl font-semibold text-slate-950 sm:text-2xl">{title}</h1>
         </div>
-        <div className="flex flex-1 items-center justify-end gap-3">
-          <div className="relative w-full max-w-md">
+        <div className="flex w-full flex-wrap items-center gap-2 xl:flex-1 xl:justify-end xl:gap-3">
+          <div className="relative order-last w-full sm:order-none sm:min-w-64 sm:flex-1 xl:max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-700/70" size={17} />
             <input
               className="w-full rounded-md border border-base-700 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25"
@@ -455,11 +485,11 @@ function Header({ activeView }) {
           <IconButton label="Notificaciones">
             <Bell size={18} />
           </IconButton>
-          <div className="flex items-center gap-3 rounded-md border border-base-700 bg-white px-3 py-2 shadow-soft">
+          <div className="ml-auto flex items-center gap-3 rounded-md border border-base-700 bg-white px-3 py-2 shadow-soft sm:ml-0">
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
               <UserRound size={16} />
             </div>
-            <div>
+            <div className="hidden sm:block">
               <p className="text-sm font-medium text-slate-950">María Valdés</p>
               <p className="text-xs text-slate-600">Oficial de cumplimiento</p>
             </div>
@@ -513,13 +543,13 @@ function Dashboard() {
           { label: "Generar reporte", icon: FileText },
         ]}
       />
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard icon={Building2} label="Clientes activos" value="128" delta="+8 este mes" tone="cyan" />
         <MetricCard icon={FileCheck2} label="Documentos vencidos" value="17" delta="5 críticos" tone="red" />
         <MetricCard icon={AlertTriangle} label="Alertas activas" value="24" delta="9 de alta prioridad" tone="amber" />
         <MetricCard icon={ClipboardCheck} label="Revisiones pendientes" value="31" delta="12 KYC/KYD" tone="emerald" />
       </div>
-      <div className="grid grid-cols-[1.6fr_0.9fr] gap-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_0.9fr]">
         <Card title="Actividad reciente" action="Ver bitácora">
           <AuditTable compact />
         </Card>
@@ -565,7 +595,7 @@ function ClientManagement() {
           { label: "Crear revisión", icon: ClipboardCheck },
         ]}
       />
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <MetricCard icon={CheckCircle2} label="Expedientes conformes" value="84" delta="66% de la cartera" tone="emerald" />
         <MetricCard icon={Clock3} label="En revisión" value="27" delta="15 con vencimiento próximo" tone="amber" />
         <MetricCard icon={ShieldAlert} label="Alto riesgo" value="9" delta="requieren aprobación" tone="red" />
@@ -605,7 +635,7 @@ function BeneficialOwnership() {
           { label: "Asignar validación", icon: ClipboardCheck },
         ]}
       />
-      <div className="grid grid-cols-[1fr_1fr_1fr] gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <InfoPanel icon={Database} title="Registro consolidado" value="214 beneficiarios" />
         <InfoPanel icon={Gauge} title="Validación promedio" value="88% documentado" />
         <InfoPanel icon={CircleDollarSign} title="Participación indirecta" value="19 casos observados" />
@@ -688,9 +718,9 @@ function BeneficiaryFormPrototype({ formStep, onStepChange }) {
   const activeStep = steps.find((step) => step.id === formStep) ?? steps[0];
 
   return (
-    <section className="grid grid-cols-[1.55fr_0.75fr] gap-5">
+    <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.55fr_0.75fr]">
       <Card title="Ficha de beneficiario final" action="Solo lectura">
-        <div className="mb-5 flex items-start justify-between gap-5 rounded-lg border border-base-700 bg-slate-50 p-5">
+        <div className="mb-5 flex flex-col items-start justify-between gap-5 rounded-lg border border-base-700 bg-slate-50 p-4 sm:p-5 lg:flex-row">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-700">
               Expediente prellenado · Ley 254 de 2021
@@ -704,7 +734,7 @@ function BeneficiaryFormPrototype({ formStep, onStepChange }) {
               sistema.
             </p>
           </div>
-          <div className="flex min-w-44 items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
+          <div className="flex w-full items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:w-auto sm:min-w-44">
             <div className="flex h-10 w-10 items-center justify-center rounded-md bg-slate-900 text-white">
               <Scale size={20} />
             </div>
@@ -715,7 +745,7 @@ function BeneficiaryFormPrototype({ formStep, onStepChange }) {
           </div>
         </div>
 
-        <div className="mb-6 grid grid-cols-4 gap-3">
+        <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {steps.map((step) => {
             const Icon = step.icon;
             const active = step.id === formStep;
@@ -750,13 +780,13 @@ function BeneficiaryFormPrototype({ formStep, onStepChange }) {
           {formStep === 4 && <DeclarationPanel />}
         </div>
 
-        <div className="mt-5 flex items-center justify-between rounded-lg border border-base-700 bg-slate-50 p-4">
+        <div className="mt-5 flex flex-col items-stretch justify-between gap-4 rounded-lg border border-base-700 bg-slate-50 p-4 md:flex-row md:items-center">
           <p className="text-sm leading-6 text-slate-700">
             Sección visible: <span className="font-semibold text-slate-950">{activeStep.label}</span>
             <br />
             <span className="text-xs text-slate-500">Vista académica en modo solo lectura · {formStep * 25}% del expediente visualizado</span>
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <button
               className="rounded-md border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-medium text-cyan-700 transition-colors hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25"
               type="button"
@@ -835,7 +865,7 @@ function PersonalInformationPanel() {
       helper="Ingrese los datos tal y como aparecen en el documento de identidad vigente."
     >
       {/* Requisito regulatorio: identificación plena de la persona natural declarada como beneficiario final. */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField icon={UserRound} label="Nombre completo" required value="Gabriela Sofía Rodríguez Gómez" />
         <FormField icon={CreditCard} label="Cédula de identidad / Pasaporte" required value="8-123-4567" />
         <FormField icon={Calendar} label="Fecha de nacimiento" required value="15 / 10 / 1985" />
@@ -857,7 +887,7 @@ function ParticipationPanel() {
       helper="Detalle la naturaleza y alcance del control sobre la persona jurídica."
     >
       {/* Requisito regulatorio: forma de control, porcentaje de participación y vínculo con la entidad jurídica. */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField label="Porcentaje de participación" required value="35.00 %" />
         <SelectField label="Naturaleza del control" required value="Propiedad directa" options={["Propiedad directa", "Propiedad indirecta", "Influencia significativa"]} />
         <TextAreaField label="Medio por el cual ejerce el control" required value="Posee el 35% de las acciones ordinarias con derecho a voto y control operacional total." />
@@ -911,7 +941,7 @@ function DeclarationPanel() {
             aplicable.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <FormField icon={Clock3} label="Fecha de declaración" value="10 de mayo de 2026, 15:00 EST" />
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
@@ -992,7 +1022,7 @@ function SelectField({ label, options, required = false, value }) {
 
 function TextAreaField({ label, required = false, value }) {
   return (
-    <label className="col-span-2 block">
+    <label className="block md:col-span-2">
       <span className="mb-2 block text-sm font-medium text-slate-700">
         {label} {required && <em className="not-italic text-rose-600">*</em>}
       </span>
@@ -1020,7 +1050,7 @@ function DocumentManagement() {
           { label: "Solicitar subsanación", icon: AlertTriangle },
         ]}
       />
-      <div className="grid grid-cols-[0.75fr_1.25fr] gap-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[0.75fr_1.25fr]">
         <Card title="Carga documental">
           <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-base-700 bg-slate-50 p-8 text-center">
             <FileText className="text-cyan-700" size={34} />
@@ -1065,7 +1095,7 @@ function AuditTraceability() {
           { label: "Agregar observación", icon: Plus },
         ]}
       />
-      <div className="grid grid-cols-[1.15fr_0.85fr] gap-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.15fr_0.85fr]">
         <Card title="Línea de tiempo de auditoría">
           <AuditTimeline />
         </Card>
@@ -1091,7 +1121,7 @@ function RegulatoryAlerts() {
           { label: "Programar revisión", icon: Clock3 },
         ]}
       />
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {alerts.map((alert) => (
           <AlertCard key={alert.title} alert={alert} />
         ))}
@@ -1126,7 +1156,7 @@ function KycView() {
           { label: "Asignar analista", icon: UserCog },
         ]}
       />
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kycChecks.map(([label, value, status]) => (
           <Card key={label}>
             <div className="flex items-start justify-between gap-3">
@@ -1170,7 +1200,7 @@ function RolesPermissions() {
           { label: "Configurar permisos", icon: UserCog },
         ]}
       />
-      <div className="grid grid-cols-[0.85fr_1.15fr] gap-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[0.85fr_1.15fr]">
         <Card title="Política de acceso">
           <div className="space-y-4">
             {["Mínimo privilegio", "Aprobación por rol", "Registro de cambios", "Lectura para auditoría"].map((item) => (
@@ -1208,15 +1238,15 @@ function ScreenShell({ children, eyebrow, title, description }) {
 
 function SectionIntro({ eyebrow, title, description }) {
   return (
-    <section className="flex items-end justify-between gap-6">
-      <div>
+    <section className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end md:gap-6">
+      <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-700">
           {eyebrow}
         </p>
-        <h2 className="mt-2 text-3xl font-semibold text-slate-950">{title}</h2>
+        <h2 className="mt-2 text-2xl font-semibold text-slate-950 sm:text-3xl">{title}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">{description}</p>
       </div>
-      <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+      <div className="shrink-0 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
         Datos ficticios · Sin backend · Sin API
       </div>
     </section>
@@ -1227,7 +1257,7 @@ function Card({ children, title, action }) {
   return (
     <section className="rounded-lg border border-base-700 bg-white shadow-soft">
       {(title || action) && (
-        <div className="flex items-center justify-between gap-4 border-b border-base-700 px-5 py-4">
+        <div className="flex flex-col items-start justify-between gap-2 border-b border-base-700 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
           <h3 className="text-sm font-semibold text-slate-950">{title}</h3>
           {action && (
             <button className="text-sm font-medium text-cyan-700 hover:text-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25" type="button">
@@ -1236,7 +1266,7 @@ function Card({ children, title, action }) {
           )}
         </div>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </section>
   );
 }
@@ -1246,7 +1276,7 @@ function ActionRow({ actions }) {
     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-base-700 bg-white p-3 shadow-soft">
       {actions.map(({ icon: Icon, label, variant }) => (
         <button
-          className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25 ${
+          className={`inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25 sm:flex-none ${
             variant === "primary"
               ? "bg-slate-900 text-white hover:bg-slate-800"
               : "border border-base-700 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-950"
@@ -1258,7 +1288,7 @@ function ActionRow({ actions }) {
           {label}
         </button>
       ))}
-      <span className="ml-auto text-xs font-medium text-slate-500">
+      <span className="w-full text-center text-xs font-medium text-slate-500 sm:ml-auto sm:w-auto sm:text-left">
         Acciones visuales no funcionales
       </span>
     </div>
@@ -1308,12 +1338,12 @@ function InfoPanel({ icon: Icon, title, value }) {
 
 function EnterpriseTable({ columns, rows }) {
   return (
-    <div className="overflow-hidden rounded-md border border-base-700">
-      <table className="w-full border-collapse text-left text-sm">
+    <div className="overflow-x-auto rounded-md border border-base-700">
+      <table className="w-full min-w-[760px] border-collapse text-left text-sm">
         <thead className="bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-700">
           <tr>
             {columns.map((column) => (
-              <th className="border-b border-base-700 px-4 py-3 font-semibold" key={column}>
+              <th className="whitespace-nowrap border-b border-base-700 px-4 py-3 font-semibold" key={column}>
                 {column}
               </th>
             ))}
@@ -1323,7 +1353,7 @@ function EnterpriseTable({ columns, rows }) {
           {rows.map((row, rowIndex) => (
             <tr className="transition hover:bg-base-750/55" key={`${rowIndex}-${row[0]}`}>
               {row.map((cell, cellIndex) => (
-                <td className="px-4 py-4 text-slate-800" key={`${cellIndex}-${String(cell)}`}>
+                <td className="whitespace-nowrap px-4 py-4 text-slate-800" key={`${cellIndex}-${String(cell)}`}>
                   {cellIndex === 0 ? <span className="font-medium text-slate-900">{cell}</span> : cell}
                 </td>
               ))}
@@ -1380,6 +1410,17 @@ function ProgressStatus({ tone = "cyan", value }) {
         <div className={`h-1.5 rounded-full ${color}`} style={{ width: value }} />
       </div>
     </div>
+  );
+}
+
+function AppFooter() {
+  return (
+    <footer className="border-t border-base-700 bg-white px-4 py-5 pb-24 text-xs text-slate-500 sm:px-6 lg:px-8 lg:pb-5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <span>LexRegistro 254 · Prototipo académico no funcional</span>
+        <span>Valdés, Rivera & Asociados · Panamá</span>
+      </div>
+    </footer>
   );
 }
 

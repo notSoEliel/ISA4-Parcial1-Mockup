@@ -266,6 +266,7 @@ const badgeStyles = {
 function App() {
   const [authenticated, setAuthenticated] = useState(false);
   const [activeView, setActiveView] = useState("dashboard");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (!authenticated) {
     return <LoginScreen onEnter={() => setAuthenticated(true)} />;
@@ -274,10 +275,18 @@ function App() {
   return (
     <div className="min-h-screen bg-base-950 text-slate-900">
       <Sidebar activeView={activeView} onNavigate={setActiveView} />
-      <MobileNav activeView={activeView} onNavigate={setActiveView} />
+      <MobileSidebar
+        activeView={activeView}
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        onNavigate={(view) => {
+          setActiveView(view);
+          setMobileMenuOpen(false);
+        }}
+      />
       <div className="min-h-screen lg:pl-72">
-        <Header activeView={activeView} />
-        <main className="px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-7">
+        <Header activeView={activeView} onMenuClick={() => setMobileMenuOpen(true)} />
+        <main className="px-4 pb-8 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-7">
           <ViewRenderer activeView={activeView} />
         </main>
         <AppFooter />
@@ -429,46 +438,87 @@ function Sidebar({ activeView, onNavigate }) {
   );
 }
 
-function MobileNav({ activeView, onNavigate }) {
+function MobileSidebar({ activeView, isOpen, onClose, onNavigate }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-base-700 bg-white/95 px-2 py-2 shadow-soft backdrop-blur lg:hidden">
-      <div className="flex gap-1 overflow-x-auto pb-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = activeView === item.id;
-          return (
-            <button
-              className={`flex min-h-14 min-w-20 flex-col items-center justify-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25 ${
-                active
-                  ? "bg-cyan-50 text-cyan-800"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
-              }`}
-              key={item.id}
-              onClick={() => onNavigate(item.id)}
-              type="button"
-            >
-              <Icon size={18} />
-              <span className="max-w-full truncate">{item.label}</span>
-            </button>
-          );
-        })}
+    <div className={`fixed inset-0 z-40 lg:hidden ${isOpen ? "" : "pointer-events-none"}`}>
+      <button
+        aria-label="Cerrar menú"
+        className={`absolute inset-0 bg-slate-950/30 transition-opacity ${isOpen ? "opacity-100" : "opacity-0"}`}
+        onClick={onClose}
+        type="button"
+      />
+      <div
+        className={`absolute inset-y-0 left-0 flex w-80 max-w-[86vw] flex-col border-r border-base-700 bg-white shadow-glow transition-transform duration-200 ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-base-700 px-5 py-4">
+          <BrandBlock />
+          <button
+            aria-label="Cerrar menú"
+            className="flex h-10 w-10 items-center justify-center rounded-md border border-base-700 bg-white text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25"
+            onClick={onClose}
+            type="button"
+          >
+            <XCircle size={18} />
+          </button>
+        </div>
+        <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeView === item.id;
+            return (
+              <button
+                className={`flex w-full items-center gap-3 rounded-md px-3 py-3 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25 ${
+                  active
+                    ? "bg-cyan-50 text-cyan-800 ring-1 ring-cyan-200"
+                    : "text-slate-700 hover:bg-slate-50 hover:text-slate-950"
+                }`}
+                key={item.id}
+                onClick={() => onNavigate(item.id)}
+                type="button"
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <div className="border-t border-base-700 p-4">
+          <div className="rounded-lg border border-base-700 bg-slate-50 p-4">
+            <p className="text-sm font-medium text-slate-950">Navegación completa</p>
+            <p className="mt-2 text-xs leading-5 text-slate-700">
+              Todos los módulos están disponibles desde este panel lateral.
+            </p>
+          </div>
+        </div>
       </div>
-    </nav>
+    </div>
   );
 }
 
-function Header({ activeView }) {
+function Header({ activeView, onMenuClick }) {
   const title = navItems.find((item) => item.id === activeView)?.label ?? "Panel";
   return (
     <header className="sticky top-0 z-20 border-b border-base-700 bg-white/92 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-start gap-3">
+          <button
+            aria-label="Abrir menú"
+            className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-base-700 bg-white text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/25 lg:hidden"
+            onClick={onMenuClick}
+            type="button"
+          >
+            <Menu size={19} />
+          </button>
+          <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-slate-600">
             <span className="truncate">Valdés, Rivera & Asociados</span>
             <ChevronRight size={14} />
             <span className="truncate">{title}</span>
           </div>
           <h1 className="mt-1 truncate text-xl font-semibold text-slate-950 sm:text-2xl">{title}</h1>
+          </div>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 xl:flex-1 xl:justify-end xl:gap-3">
           <div className="relative order-last w-full sm:order-none sm:min-w-64 sm:flex-1 xl:max-w-md">
@@ -1415,7 +1465,7 @@ function ProgressStatus({ tone = "cyan", value }) {
 
 function AppFooter() {
   return (
-    <footer className="border-t border-base-700 bg-white px-4 py-5 pb-24 text-xs text-slate-500 sm:px-6 lg:px-8 lg:pb-5">
+    <footer className="border-t border-base-700 bg-white px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <span>LexRegistro 254 · Prototipo académico no funcional</span>
         <span>Valdés, Rivera & Asociados · Panamá</span>
